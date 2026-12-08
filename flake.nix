@@ -2,42 +2,24 @@
   description = "me when the flake";
 
   inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
-    nixpkgs-stable.url = "github:nixos/nixpkgs/nixos-23.11";
+    nixpkgs.url = "github:nixos/nixpkgs/nixos-26.05";
     home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    anyrun = {
-      url = "github:Kirottu/anyrun";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-    hyprland = {
-      url = "git+https://github.com/hyprwm/Hyprland?submodules=1";
-    };
-    xdg-desktop-portal-hyprland = {
-      url = "github:hyprwm/xdg-desktop-portal-hyprland";
-      inputs.nixpkgs.follows = "hyprland";
-    };
-    nh = {
-      url = "github:viperML/nh";
-      inputs.nixpkgs.follows = "nixpkgs"; # override this repo's nixpkgs snapshot
-    };
-    wayfreeze = {
-      url = "github:jappie3/wayfreeze";
-    };
-    watershot = {
-      url = "github:Kirottu/watershot";
+      url = "github:nix-community/home-manager/release-26.05";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     jovian-nixos = {
       url = "github:Jovian-Experiments/Jovian-NixOS";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     disko = {
-      url = "github:raidenovich/disko";
+      url = "github:ardishko/disko";
+      inputs.nixpkgs.follows = "nixpkgs";
     };
     impermanence = {
       url = "github:nix-community/impermanence";
+    };
+    nixos-hardware = {
+      url = "github:NixOS/nixos-hardware";
     };
   };
 
@@ -65,7 +47,7 @@
           home-manager.nixosModules.home-manager
           disko.nixosModules.disko
           (import ./disko.nix {
-            device = "/dev/nvme1n1";
+            device = "/dev/disk/by-id/nvme-WDS100T1X0E-00AFY0_20503D446001";
             hostname = "ShadowMoses";
           })
         ];
@@ -107,40 +89,10 @@
           home-manager.nixosModules.home-manager
           disko.nixosModules.disko
           (import ./disko.nix {
-            device = "/dev/nvme0n1";
+            device = "/dev/disk/by-id/nvme-WD_BLACK_SN770_2TB_24403H804772";
             hostname = "BigShell";
           })
         ];
       };
-      nixosConfigurations.Kamurocho = nixpkgs.lib.nixosSystem {
-        system = "x86_64-linux";
-        specialArgs =
-          let
-            username = "majima";
-            hostname = "Kamurocho";
-          in
-          {
-            inherit inputs username hostname;
-          };
-        modules = [
-          ./machines/Kamurocho
-          ./modules
-          home-manager.nixosModules.home-manager
-          disko.nixosModules.disko
-          (import ./disko.nix {
-            device = "/dev/nvme2n1";
-            hostname = "Kamurocho";
-          })
-        ];
-      };
-      # nixosConfigurations.jd = nixpkgs.lib.nixosSystem {
-      #   system = "x86_64-linux";
-      #   specialArgs = let username = "theabyssbar"; hostname = "jd"; in {inherit inputs username hostname;};
-      #   modules = [
-      #     ./machines/jd
-      #     ./modules/self-host
-      #     home-manager.nixosModules.home-manager
-      #   ];
-      # };
     };
 }

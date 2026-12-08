@@ -1,26 +1,22 @@
-{ pkgs, config, boot, ... }:
 {
   boot = {
     loader = {
-      grub = {
+      systemd-boot = {
         enable = true;
-        devices = [ "nodev" ];
-        efiSupport = true;
-        useOSProber = true;
-        # theme = {
-        #   pkgs.fetchFromGitHub = {
-        #     owner = "catppuccin";
-        #     repo = "grub";
-        #     rev = "803c5df0e83aba61668777bb96d90ab8f6847106";
-        #     sha256 = "/bSolCta8GCZ4lP0u5NVqYQ9Y3ZooYCNdTwORNvR7M0=";
-        #   }
-        #   + "/src/catppuccin-frappe-grub-theme";
-        # };
+        editor = false;
+        configurationLimit = 10;
       };
-        systemd-boot.enable = false;
-        efi = {
-          canTouchEfiVariables = true;
-        };
+      efi = {
+        canTouchEfiVariables = true;
+      };
+    };
+    initrd.systemd = {
+      enable = true;
+      # swap unlocks first, while PCR 15 is still zero
+      services."systemd-cryptsetup@cryptroot" = {
+        overrideStrategy = "asDropin";
+        after = [ "systemd-cryptsetup@cryptswap.service" ];
+      };
     };
   };
 }

@@ -4,27 +4,48 @@
 {
   config,
   lib,
-  pkgs,
   modulesPath,
+  inputs,
   ...
 }:
 
 {
   imports = [
     (modulesPath + "/installer/scan/not-detected.nix")
+    inputs.nixos-hardware.nixosModules.framework-16-7040-amd
   ];
 
-  boot.initrd.availableKernelModules = [
-    "nvme"
-    "xhci_pci"
-    "thunderbolt"
-    "usb_storage"
-    "usbhid"
-    "sd_mod"
-  ];
-  boot.initrd.kernelModules = [ ];
-  boot.kernelModules = [ "kvm-amd" ];
-  boot.extraModulePackages = [ ];
+  boot = {
+    initrd = {
+      availableKernelModules = [
+        "nvme"
+        "xhci_pci"
+        "thunderbolt"
+        "usb_storage"
+        "usbhid"
+        "sd_mod"
+      ];
+      kernelModules = [ "amdgpu" ];
+    };
+    kernelModules = [ "kvm-amd" ];
+    extraModulePackages = [ ];
+    kernelParams = [ ];
+  };
+
+  services.xserver.videoDrivers = [ "amdgpu" ];
+
+  hardware = {
+    inputmodule = {
+      enable = true;
+    };
+    framework.enableKmod = false; # I unfortunately need to disable this for EACv2 :(
+    keyboard.qmk.enable = true;
+    sensor.iio.enable = true;
+  };
+  services = {
+    fprintd.enable = true;
+  };
+  powerManagement.enable = true;
 
   swapDevices = [ ];
 
